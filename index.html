@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteLite — Generator &amp; Manajer Daftar Pustaka Otomatis</title>
+  <meta name="description" content="Generator dan manajer daftar pustaka open-source untuk mahasiswa. Cari via DOI atau judul, format otomatis ke APA 7th, IEEE, Chicago, dan BibTeX." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">📚</span>
+        <div>
+          <h1>CiteLite</h1>
+          <p class="subtitle">Generator &amp; Manajer Daftar Pustaka Ringan untuk Mahasiswa</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Ganti tema">
+          🌙 Mode Gelap
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Input Panel -->
+    <section class="card" aria-label="Tambah Referensi">
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="search" type="button">
+          🔍 Cari Otomatis (DOI / Judul)
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="manual" type="button">
+          ✍️ Input Manual
+        </button>
+      </div>
+
+      <!-- Tab 1: Auto Search -->
+      <div id="panel-search" class="tab-panel active">
+        <form id="search-form" class="search-form">
+          <div class="search-row">
+            <input
+              id="search-input"
+              type="text"
+              class="input"
+              placeholder="Masukkan DOI (misal: 10.1038/nature14539) atau judul jurnal..."
+              required
+            />
+            <input
+              id="search-project"
+              type="text"
+              class="input input-project"
+              placeholder="Folder/Proyek (cth: Skripsi)"
+              value="Umum"
+              list="project-suggestions"
+            />
+            <button id="search-btn" type="submit" class="btn btn-primary">
+              Cari
+            </button>
+          </div>
+          <div class="examples">
+            <span>Coba cepat:</span>
+            <button type="button" class="chip" data-example="10.1038/nature14539">Deep Learning (DOI)</button>
+            <button type="button" class="chip" data-example="Attention Is All You Need">Attention Is All You Need</button>
+            <button type="button" class="chip" data-example="10.1145/3292500.3330701">Optuna Paper (DOI)</button>
+          </div>
+        </form>
+
+        <div id="search-status" class="status-box hidden" role="status"></div>
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <!-- Tab 2: Manual Entry -->
+      <div id="panel-manual" class="tab-panel">
+        <form id="manual-form" class="manual-form">
+          <div class="form-grid">
+            <label class="field field-full">
+              <span>Judul *</span>
+              <input id="m-title" class="input" type="text" required placeholder="Judul artikel, buku, atau halaman web" />
+            </label>
+            <label class="field field-full">
+              <span>Penulis <small>(pisahkan dengan titik koma <code>;</code> — contoh: Budi Santoso; Siti Rahma)</small></span>
+              <input id="m-authors" class="input" type="text" placeholder="John Doe; Jane Smith" />
+            </label>
+            <label class="field">
+              <span>Tipe Sumber</span>
+              <select id="m-type" class="input">
+                <option value="journal">Artikel Jurnal</option>
+                <option value="book">Buku</option>
+                <option value="conference">Prosiding / Konferensi</option>
+                <option value="website">Website</option>
+                <option value="other">Lainnya</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Tahun</span>
+              <input id="m-year" class="input" type="text" placeholder="2024" maxlength="10" />
+            </label>
+            <label class="field">
+              <span>Nama Jurnal / Konferensi</span>
+              <input id="m-journal" class="input" type="text" placeholder="IEEE Access / Jurnal Informatika" />
+            </label>
+            <label class="field">
+              <span>Penerbit</span>
+              <input id="m-publisher" class="input" type="text" placeholder="Springer / Gramedia" />
+            </label>
+            <label class="field">
+              <span>Volume</span>
+              <input id="m-volume" class="input" type="text" placeholder="12" />
+            </label>
+            <label class="field">
+              <span>Issue / Nomor</span>
+              <input id="m-issue" class="input" type="text" placeholder="3" />
+            </label>
+            <label class="field">
+              <span>Halaman</span>
+              <input id="m-pages" class="input" type="text" placeholder="45-58" />
+            </label>
+            <label class="field">
+              <span>DOI</span>
+              <input id="m-doi" class="input" type="text" placeholder="10.xxxx/xxxxx" />
+            </label>
+            <label class="field">
+              <span>URL</span>
+              <input id="m-url" class="input" type="url" placeholder="https://..." />
+            </label>
+            <label class="field">
+              <span>Folder / Proyek</span>
+              <input id="m-project" class="input" type="text" value="Umum" list="project-suggestions" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">+ Simpan Referensi</button>
+            <button type="reset" class="btn btn-ghost">Reset</button>
+          </div>
+        </form>
+      </div>
+      <datalist id="project-suggestions"></datalist>
+    </section>
+
+    <!-- Saved Bibliography Panel -->
+    <section class="card" aria-label="Daftar Pustaka Tersimpan">
+      <div class="section-header">
+        <div>
+          <h2>Daftar Pustaka Tersimpan <span id="ref-count" class="badge">0</span></h2>
+          <p class="muted">Semua data disimpan lokal di browser Anda (100% privat, tanpa login).</p>
+        </div>
+
+        <div class="style-switcher" role="group" aria-label="Format sitasi">
+          <button type="button" class="pill active" data-style="apa">APA 7th</button>
+          <button type="button" class="pill" data-style="ieee">IEEE</button>
+          <button type="button" class="pill" data-style="chicago">Chicago</button>
+          <button type="button" class="pill" data-style="bibtex">BibTeX</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <select id="filter-project" class="input input-sm" aria-label="Filter proyek">
+            <option value="__ALL__">Semua Proyek</option>
+          </select>
+          <input id="filter-query" type="search" class="input input-sm" placeholder="Filter judul / penulis..." />
+        </div>
+        <div class="toolbar-actions">
+          <button id="copy-all-btn" type="button" class="btn btn-secondary btn-sm">📋 Salin Semua</button>
+          <button id="export-txt-btn" type="button" class="btn btn-ghost btn-sm">⬇ .txt</button>
+          <button id="export-bib-btn" type="button" class="btn btn-ghost btn-sm">⬇ .bib</button>
+          <button id="export-json-btn" type="button" class="btn btn-ghost btn-sm">💾 Backup JSON</button>
+          <label class="btn btn-ghost btn-sm file-btn">
+            📂 Import JSON
+            <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="ref-list" class="ref-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        <strong>CiteLite</strong> — Open-source (MIT License). Metadata publik didukung oleh
+        <a href="https://www.crossref.org/" target="_blank" rel="noopener noreferrer">CrossRef REST API</a>.
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

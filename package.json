@@ -1,0 +1,21 @@
+{
+  "name": "citelite",
+  "version": "1.0.0",
+  "description": "Generator dan manajer daftar pustaka open-source ringan untuk mahasiswa (APA 7th, IEEE, Chicago, BibTeX).",
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes serve .",
+    "test": "node --test"
+  },
+  "keywords": [
+    "citation",
+    "bibliography",
+    "bibtex",
+    "apa",
+    "ieee",
+    "academic",
+    "student-tools",
+    "crossref"
+  ],
+  "license": "MIT"
+}
